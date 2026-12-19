@@ -35,8 +35,23 @@ main#next { display: block; place-content: normal; padding: 0; text-align: left;
     #fbf4e4;
   box-shadow: 0 1px 0 #fff8 inset, 0 24px 60px #000a, 0 0 0 1px #0002; font: 1.08rem/1.75 Georgia, "Iowan Old Style", serif; transform: rotate(-.3deg); }
 #next #letter[hidden] { display: none; }
-#next #letter.show { animation: letter-in 1s cubic-bezier(.2, .8, .2, 1) both; }
-@keyframes letter-in { from { opacity: 0; transform: translateY(70px) scale(.9) rotate(-1.5deg); } }
+#next #letter { transform-origin: 50% 0; }
+#next #letter.unfold { animation: unfold 1.3s cubic-bezier(.3, .7, .2, 1) both; }
+#next #letter.unfold::before, #next #letter.unfold::after { content: ""; position: absolute; left: 0; right: 0; height: 40px; pointer-events: none; z-index: 2; animation: crease 1.3s ease-out both; }
+#next #letter.unfold::before { top: calc(33.3% - 20px); background: linear-gradient(#0000, #0003 48%, #fff6 52%, #0000); }
+#next #letter.unfold::after { top: calc(66.6% - 20px); background: linear-gradient(#0000, #0003 48%, #fff6 52%, #0000); }
+@keyframes unfold {
+  0% { opacity: 0; transform: perspective(900px) translateY(80px) scale(.72, .22) rotateX(-70deg); }
+  18% { opacity: 1; }
+  55% { transform: perspective(900px) translateY(20px) scale(.9, .66) rotateX(-22deg); }
+  100% { opacity: 1; transform: perspective(900px) rotate(-.3deg); }
+}
+@keyframes crease { from { opacity: 1; } 60% { opacity: .8; } to { opacity: 0; } }
+#env-hint { position: fixed; left: 0; right: 0; bottom: calc(50% - min(33vw, 150px) - 56px); text-align: center; margin: 0; z-index: 3; font: .8rem system-ui, sans-serif; letter-spacing: .2em; text-transform: uppercase; color: #fff; animation: hint 2s ease-in-out infinite; pointer-events: none; }
+@keyframes hint { 50% { opacity: .4; } }
+#env.idle { animation: env-in .8s cubic-bezier(.2, .8, .2, 1) both, bob 3s ease-in-out .8s infinite; }
+#env:focus-visible { outline: 3px solid var(--c2); outline-offset: 6px; border-radius: 8px; }
+@keyframes bob { 50% { transform: translate(-50%, -52%) rotate(1deg); } }
 #next #letter > * { margin-left: 0; }
 #next #letter .l-date { margin: 0 0 .4rem; font-size: .8rem; letter-spacing: .18em; text-transform: uppercase; opacity: .55; }
 #next #letter h1 { margin: 0 0 1rem; font: 600 clamp(2rem, 8vw, 3.2rem) / 1.1 "Brush Script MT", "Segoe Script", cursive; color: var(--c1); }
@@ -47,11 +62,11 @@ main#next { display: block; place-content: normal; padding: 0; text-align: left;
 #next #letter h2 { margin: 2.2rem 0 .8rem; font: 600 .8rem system-ui, sans-serif; letter-spacing: .2em; text-transform: uppercase; color: var(--c1); border-top: 1px dashed #0003; padding-top: 1.2rem; }
 
 /* paragraphs and gifts appear one after another */
-#next #letter.show > * { animation: line-in .7s ease-out both; }
-#next #letter.show > :nth-child(1) { animation-delay: .35s; } #next #letter.show > :nth-child(2) { animation-delay: .5s; }
-#next #letter.show > :nth-child(3) { animation-delay: .7s; } #next #letter.show > :nth-child(4) { animation-delay: .95s; }
-#next #letter.show > :nth-child(5) { animation-delay: 1.2s; } #next #letter.show > :nth-child(6) { animation-delay: 1.5s; }
-#next #letter.show > :nth-child(7) { animation-delay: 1.8s; }
+#next #letter.shown > * { animation: line-in .7s ease-out both; }
+#next #letter.shown > :nth-child(1) { animation-delay: .35s; } #next #letter.shown > :nth-child(2) { animation-delay: .5s; }
+#next #letter.shown > :nth-child(3) { animation-delay: .7s; } #next #letter.shown > :nth-child(4) { animation-delay: .95s; }
+#next #letter.shown > :nth-child(5) { animation-delay: 1.2s; } #next #letter.shown > :nth-child(6) { animation-delay: 1.5s; }
+#next #letter.shown > :nth-child(7) { animation-delay: 1.8s; }
 @keyframes line-in { from { opacity: 0; transform: translateY(10px); } }
 
 .gifts { list-style: none; margin: 0; padding: 0; display: grid; gap: .7rem; }
@@ -67,4 +82,4 @@ main#next { display: block; place-content: normal; padding: 0; text-align: left;
 #arcade[hidden] { display: none; }
 #arcade { margin: 0; }
 
-@media (prefers-reduced-motion: reduce) { #env, #next #letter.show, #next #letter.show > * { animation: none; } }
+@media (prefers-reduced-motion: reduce) { #env, #next #letter.unfold, #next #letter.shown > * { animation: none; } }
