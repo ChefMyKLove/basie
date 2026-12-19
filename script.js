@@ -83,7 +83,7 @@ function sfx() {
   } catch (_) { /* no audio, no problem */ }
 }
 
-const reveal = () => { $('#stage').hidden = true; $('#next').hidden = false; };
+const reveal = () => { $('#stage').hidden = true; $('#next').hidden = false; window.playLetter && playLetter(); };
 
 // ---- the unwrap ----
 let opened = false;

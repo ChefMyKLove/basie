@@ -1,0 +1,70 @@
+/* Letter screen: envelope opens, letter slides out, gifts listed below. Colours come from --c1/--c2 set on <html>. */
+main#next { display: block; place-content: normal; padding: 0; text-align: left; overflow-y: auto; overflow-x: hidden; -webkit-overflow-scrolling: touch; }
+
+/* ---- envelope ---- */
+#env { position: absolute; left: 50%; top: 50%; width: min(84vw, 360px); aspect-ratio: 3 / 2; transform: translate(-50%, -50%); perspective: 900px; z-index: 2; cursor: pointer;
+  animation: env-in .8s cubic-bezier(.2, .8, .2, 1) both; }
+#env > * { position: absolute; inset: 0; }
+.e-back { background: color-mix(in srgb, var(--c1) 70%, #000); border-radius: 6px; box-shadow: 0 18px 40px #0009; }
+.e-card { inset: 6% 7% 8%; background: #fbf4e4; border-radius: 3px; box-shadow: 0 2px 6px #0004; transition: transform .9s cubic-bezier(.3, .7, .2, 1); padding: 8% 9%; }
+.e-card i { display: block; height: 5px; margin-bottom: 9px; border-radius: 3px; background: #0001; }
+.e-card i:nth-child(1) { width: 55%; background: color-mix(in srgb, var(--c1) 45%, transparent); }
+.e-card i:nth-child(3) { width: 80%; }
+.e-front { border-radius: 6px; background: var(--c1);
+  clip-path: polygon(0 0, 50% 56%, 100% 0, 100% 100%, 0 100%);
+  filter: brightness(.92); }
+.e-front::after { content: ""; position: absolute; inset: 0; background: linear-gradient(135deg, #fff2, transparent 40%, #0003); }
+.e-flap { background: var(--c1); clip-path: polygon(0 0, 100% 0, 50% 58%); transform-origin: 50% 0; filter: brightness(1.08);
+  transition: transform .7s cubic-bezier(.4, 0, .2, 1), filter .7s; z-index: 3; }
+.e-seal { inset: auto; left: 50%; top: 52%; width: 14%; aspect-ratio: 1; margin: -7% 0 0 -7%; border-radius: 50%; z-index: 4; display: grid; place-items: center;
+  background: var(--c2); color: var(--c1); font-size: clamp(14px, 4vw, 22px); box-shadow: 0 3px 8px #0006; transition: opacity .25s; }
+#env.open .e-flap { transform: rotateX(180deg); z-index: 0; filter: brightness(.8); transition-property: transform, filter, z-index; }
+#env.open .e-seal { opacity: 0; }
+#env.rise .e-card { transform: translateY(-62%); z-index: 1; }
+#env.rise .e-card { z-index: 2; }
+.e-front { z-index: 3; } .e-card { z-index: 1; } .e-back { z-index: 0; }
+#env.rise .e-card { z-index: 2; }
+#env.out { animation: env-out .9s ease-in forwards; pointer-events: none; }
+@keyframes env-in { from { opacity: 0; transform: translate(-50%, -30%) scale(.9); } }
+@keyframes env-out { to { opacity: 0; transform: translate(-50%, 40vh) scale(.9); } }
+
+/* ---- the letter ---- */
+#next #letter { position: relative; width: min(92vw, 640px); margin: 6vh auto 10vh; padding: clamp(1.4rem, 5vw, 3rem); color: #2b2118; border-radius: 4px;
+  background:
+    linear-gradient(90deg, transparent 0 calc(2.4rem), color-mix(in srgb, var(--c1) 30%, transparent) 0 calc(2.4rem + 1px), transparent 0),
+    #fbf4e4;
+  box-shadow: 0 1px 0 #fff8 inset, 0 24px 60px #000a, 0 0 0 1px #0002; font: 1.08rem/1.75 Georgia, "Iowan Old Style", serif; transform: rotate(-.3deg); }
+#next #letter[hidden] { display: none; }
+#next #letter.show { animation: letter-in 1s cubic-bezier(.2, .8, .2, 1) both; }
+@keyframes letter-in { from { opacity: 0; transform: translateY(70px) scale(.9) rotate(-1.5deg); } }
+#next #letter > * { margin-left: 0; }
+#next #letter .l-date { margin: 0 0 .4rem; font-size: .8rem; letter-spacing: .18em; text-transform: uppercase; opacity: .55; }
+#next #letter h1 { margin: 0 0 1rem; font: 600 clamp(2rem, 8vw, 3.2rem) / 1.1 "Brush Script MT", "Segoe Script", cursive; color: var(--c1); }
+#next #letter p { margin: 0 0 1rem; opacity: 1; }
+#next #letter .l-dear { font-style: italic; }
+#next #letter .l-sig { margin-top: 1.6rem; }
+#next #letter .l-sig span { font: 600 1.7rem "Brush Script MT", "Segoe Script", cursive; color: var(--c1); }
+#next #letter h2 { margin: 2.2rem 0 .8rem; font: 600 .8rem system-ui, sans-serif; letter-spacing: .2em; text-transform: uppercase; color: var(--c1); border-top: 1px dashed #0003; padding-top: 1.2rem; }
+
+/* paragraphs and gifts appear one after another */
+#next #letter.show > * { animation: line-in .7s ease-out both; }
+#next #letter.show > :nth-child(1) { animation-delay: .35s; } #next #letter.show > :nth-child(2) { animation-delay: .5s; }
+#next #letter.show > :nth-child(3) { animation-delay: .7s; } #next #letter.show > :nth-child(4) { animation-delay: .95s; }
+#next #letter.show > :nth-child(5) { animation-delay: 1.2s; } #next #letter.show > :nth-child(6) { animation-delay: 1.5s; }
+#next #letter.show > :nth-child(7) { animation-delay: 1.8s; }
+@keyframes line-in { from { opacity: 0; transform: translateY(10px); } }
+
+.gifts { list-style: none; margin: 0; padding: 0; display: grid; gap: .7rem; }
+.gifts > li > a, .gifts > li > div { display: block; padding: .8rem 1rem; border-radius: 10px; text-decoration: none; color: inherit; font: 1rem/1.35 system-ui, sans-serif;
+  background: #fff9; border: 1px solid color-mix(in srgb, var(--c1) 35%, transparent); }
+.gifts b { display: block; font-size: 1.05rem; color: var(--c1); }
+.gifts span { opacity: .75; font-size: .9rem; }
+.gifts a { transition: transform .15s, box-shadow .15s; }
+.gifts a:hover, .gifts a:focus-visible { transform: translateY(-2px); box-shadow: 0 6px 16px #0003; outline: none; background: #fff; }
+.gifts .soon > div { opacity: .6; border-style: dashed; }
+.gifts .soon span::before { content: "Coming soon. "; font-weight: 600; }
+
+#arcade[hidden] { display: none; }
+#arcade { margin: 0; }
+
+@media (prefers-reduced-motion: reduce) { #env, #next #letter.show, #next #letter.show > * { animation: none; } }
