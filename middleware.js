@@ -1,30 +1,30 @@
-// Server-side gate. Runs before any file is served, so locked content is never sent.
-// WHO is this site's person ('' = public splash page: only bot-blocking + noindex).
+// Basie's Place gate: any valid family cookie (fam_<name>) unlocks it, nobody else. Runs before any file is served, and bots are refused.
 import { next } from '@vercel/functions';
 
-const WHO = 'basie';
+const PEOPLE = ['tanis', 'maisie', 'soma', 'osha', 'viridian', 'joe', 'basie', 'papa'];
 const SPLASH = 'https://xmas.chefmyklove.com/';
-// Known AI/data crawlers. Advisory only (UAs can be faked) - the cookie check below is the real lock.
 const BOTS = /GPTBot|ChatGPT-User|OAI-SearchBot|ClaudeBot|Claude-Web|Claude-User|anthropic-ai|CCBot|Google-Extended|PerplexityBot|Bytespider|Amazonbot|Applebot-Extended|cohere-ai|Diffbot|FacebookBot|meta-externalagent|omgili|ImagesiftBot|YouBot|Timpibot|AI2Bot/i;
 
-export const config = { matcher: '/((?!robots\\.txt$).*)' };
+export const config = { matcher: '/((?!robots\.txt$).*)' };
 
-async function valid(request) {
+// Returns the names whose cookies are present and correctly signed.
+export async function who(request) {
+  const jar = request.headers.get('cookie') || '', out = [];
+  if (!process.env.FAM_SECRET) return out; // fail closed
   try {
-    const m = (request.headers.get('cookie') || '').match(new RegExp(`(?:^|;\\s*)fam_${WHO}=([^;]+)`));
-    if (!m) return false;
-    const [exp, sig] = m[1].split('.');
-    if (!(Number(exp) > Date.now() / 1000)) return false;
-    const key = await crypto.subtle.importKey('raw', new TextEncoder().encode(process.env.FAM_SECRET),
-      { name: 'HMAC', hash: 'SHA-256' }, false, ['verify']);
-    return await crypto.subtle.verify('HMAC', key, Buffer.from(sig, 'base64url'), new TextEncoder().encode(`${WHO}.${exp}`));
-  } catch {
-    return false; // missing secret, bad cookie, anything odd: locked
-  }
+    const key = await crypto.subtle.importKey('raw', new TextEncoder().encode(process.env.FAM_SECRET), { name: 'HMAC', hash: 'SHA-256' }, false, ['verify']);
+    for (const w of PEOPLE) {
+      const m = jar.match(new RegExp(`(?:^|;\s*)fam_${w}=([^;]+)`));
+      if (!m) continue;
+      const [exp, sig] = m[1].split('.');
+      if (Number(exp) > Date.now() / 1000 && await crypto.subtle.verify('HMAC', key, Buffer.from(sig, 'base64url'), new TextEncoder().encode(`${w}.${exp}`))) out.push(w);
+    }
+  } catch { /* locked */ }
+  return out;
 }
 
 export default async function middleware(request) {
   if (BOTS.test(request.headers.get('user-agent') || '')) return new Response('Forbidden', { status: 403 });
-  if (WHO && !(await valid(request))) return Response.redirect(`${SPLASH}?for=${WHO}`, 302);
+  if (!(await who(request)).length) return Response.redirect(SPLASH + '?for=basie', 302);
   return next({ headers: { 'X-Robots-Tag': 'noindex, nofollow, noarchive, noimageai', 'Cache-Control': 'private, no-store' } });
 }
