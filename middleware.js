@@ -14,7 +14,7 @@ export async function who(request) {
   try {
     const key = await crypto.subtle.importKey('raw', new TextEncoder().encode(process.env.FAM_SECRET), { name: 'HMAC', hash: 'SHA-256' }, false, ['verify']);
     for (const w of PEOPLE) {
-      const m = jar.match(new RegExp(`(?:^|;\s*)fam_${w}=([^;]+)`));
+      const m = jar.match(new RegExp(`(?:^|;\\s*)fam_${w}=([^;]+)`));
       if (!m) continue;
       const [exp, sig] = m[1].split('.');
       if (Number(exp) > Date.now() / 1000 && await crypto.subtle.verify('HMAC', key, Buffer.from(sig, 'base64url'), new TextEncoder().encode(`${w}.${exp}`))) out.push(w);
